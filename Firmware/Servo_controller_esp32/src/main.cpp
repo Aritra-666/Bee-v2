@@ -91,9 +91,6 @@ class Vector {
             return acos(value) * 180.0 / PI;
         }
 
-        double xyAngle() const {
-            return atan2(y, x) * 180.0 / PI;
-        }
 
         Vector xyPlain()const{
             return Vector(x,y,0);
@@ -289,7 +286,7 @@ JointAngles IK(const Vector& R , uint8_t leg){
 
             Vector D = R.xyPlain() - A;
 
-            double H_angle = D.xyAngle();
+            double H_angle = atan2(D.y, D.x) * 180.0 / PI;
 
             double C = 28.0 / D.magnitude();
             Vector H = D*C;
@@ -301,35 +298,38 @@ JointAngles IK(const Vector& R , uint8_t leg){
                 (2.0 * MOD_F * MOD_K)
             ) * 180.0 / PI;
 
-            Vector D3 = R - A;
-
-            double psi1 = acos(
+            double psi = acos(
                 constrain(
-                    (MOD_F * MOD_F + P.magnitudeSquared() - D3.magnitudeSquared()) /
+                    (MOD_F * MOD_F + P.magnitudeSquared() - MOD_K*MOD_K) /
                     (2.0 * MOD_F * P.magnitude()),
                           -1.0, 1.0
                 )
             ) * 180.0 / PI;
 
-            double psi2 = acos(
-                constrain(
-                    (P.magnitudeSquared() + H.magnitudeSquared() - D3.magnitudeSquared()) /
-                    (2.0 * P.magnitude() * H.magnitude()),
-                          -1.0, 1.0
-                )
-            ) * 180.0 / PI;
 
-            double F_angle = 270.0 - (psi1 + psi2);
-            return {H_angle,F_angle,K_angle};
+            double P_horiz = sqrt(P.x*P.x + P.y*P.y);
+            double Pzy = atan2(P_horiz, P.z)*180.0 /PI;
+            double F_angle = Pzy - psi;
+
+            Serial.printf("%.2f  +  %.2f",Pzy,psi);
+
+
+            return {abs(H_angle),F_angle,K_angle};
 }
 
 int MoveToState(const State& S) {
     for (int i = 0; i < 4; i++) {
         JointAngles L = IK(S[i], i);
 
+        Serial.printf("%d : %.2f %.2f %.2f\n",i ,L.H , L.F ,L.K);
+
         servo_list[i * 3].write(L.H);
+        delay(20);
         servo_list[i * 3 + 1].write(L.F);
+        delay(20);
         servo_list[i * 3 + 2].write(L.K);
+        delay(20);
+
     }
 
     return 0;
@@ -344,6 +344,18 @@ void setup(){
 
         pwm.begin();
         pwm.setPWMFreq(50);
+
+        MoveToState(State(
+            Vector (100,100,-50),
+            Vector (100,-100,-50),
+            Vector (-100,100,-50),
+            Vector (-100,-100,-50)
+
+        ));
+
+
+
+
 
 
 
