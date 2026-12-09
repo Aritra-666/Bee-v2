@@ -8,6 +8,7 @@
 #define SERVOMIN 120
 #define SERVOMAX 600
 #define PI 3.14159265358979323846
+#define ANGLE_STEP 5
 #define HIP_COR 35.5
 #define O_LENGTH 50.2
 #define MOD_H 28
@@ -17,20 +18,46 @@
 
 Adafruit_PWMServoDriver pwm;
 
-class Servo{
-    public:
-        uint8_t channel;
-        float offset;
-        bool inverted;
 
-        Servo(uint8_t ch, float off , bool inv):channel(ch),offset(off),inverted(inv){}
+class Servo {
+public:
+    uint8_t channel;
+    float offset;
+    bool inverted;
+    float currentAngle;
 
-        void write(float angle){
-            if(this->inverted)angle = 180 - angle;
-            angle = constrain(angle + this->offset, 20.0f, 160.0f);
-            int pulse = map(angle, 20.0f , 160.0f, SERVOMIN, SERVOMAX);
-            pwm.setPWM(this->channel, 0, pulse);
+    Servo(uint8_t ch, float off, bool inv): channel(ch), offset(off), inverted(inv),
+    currentAngle(90.0f) {}
+
+    void write(float angle) {
+        float outputAngle = angle;
+
+        if (inverted)
+            outputAngle = 180.0f - outputAngle;
+
+        outputAngle = constrain(
+            outputAngle + offset, 20.0f, 160.0f
+        );
+
+        int pulse = SERVOMIN +
+        (outputAngle - 20.0f) *
+        (SERVOMAX - SERVOMIN) / 140.0f;
+
+        pwm.setPWM(channel, 0, pulse);
+    }
+
+    void moveTo(double targetAngle ) {
+        float stepSize = (targetAngle - currentAngle) / ANGLE_STEP;
+
+        for (int i = 0; i < ANGLE_STEP; i++) {
+            currentAngle += stepSize;
+            write(currentAngle);
+            delay(20);
         }
+
+        currentAngle = targetAngle;
+        write(currentAngle);
+    }
 };
 
 
@@ -323,11 +350,11 @@ int MoveToState(const State& S) {
 
         Serial.printf("%d : %.2f %.2f %.2f\n",i ,L.H , L.F ,L.K);
 
-        servo_list[i * 3].write(L.H);
+        servo_list[i * 3].moveTo(L.H);
         delay(20);
-        servo_list[i * 3 + 1].write(L.F);
+        servo_list[i * 3 + 1].moveTo(L.F);
         delay(20);
-        servo_list[i * 3 + 2].write(L.K);
+        servo_list[i * 3 + 2].moveTo(L.K);
         delay(20);
 
     }
@@ -345,19 +372,26 @@ void setup(){
         pwm.begin();
         pwm.setPWMFreq(50);
 
+        for(int i = 0; i<12 ; i++)servo_list[i].write(90);
+
+        delay(1000);
+
         MoveToState(State(
-            Vector (100,100,-50),
-            Vector (100,-100,-50),
-            Vector (-100,100,-50),
-            Vector (-100,-100,-50)
+            Vector (100,100,-60),
+            Vector (100,-100,-60),
+            Vector (-100,100,-60),
+            Vector (-100,-100,-60)
 
         ));
 
+        delay(3000);
+        MoveToState(State(
+        Vector (100,100,-60),
+                          Vector (100,-100,-80),
+                          Vector (-100,100,-80),
+                          Vector (-100,-100,-80)
 
-
-
-
-
+        ));
 
 }
 
