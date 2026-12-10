@@ -285,19 +285,19 @@ Servo servo_list[] = {
 
     Servo(0,  -3, false),
     Servo(1,   9, true),
-    Servo(2,  15, false),
+    Servo(2,  12, false),
 
-    Servo(3,  -8, true),
-    Servo(4,  -2, false),
-    Servo(5, -15, true),
+    Servo(3,  -4, true),
+    Servo(4,   3, false),
+    Servo(5,  -2, true),
 
     Servo(6,  -3, false),
-    Servo(7,   2, true),
-    Servo(8,  10, false),
+    Servo(7,   10, true),
+    Servo(8,  7, false),
 
-    Servo(9,   5, true),
-    Servo(10, 14, false),
-    Servo(11, -5, true)
+    Servo(9,   0, true),
+    Servo(10,  7, false),
+    Servo(11,  2, true)
 
 };
 
@@ -374,24 +374,26 @@ void setup(){
 
         for(int i = 0; i<12 ; i++)servo_list[i].write(90);
 
-        delay(1000);
+        delay(3000);
 
         MoveToState(State(
-            Vector (100,100,-60),
-            Vector (100,-100,-60),
-            Vector (-100,100,-60),
-            Vector (-100,-100,-60)
+            Vector (100,100,-80),
+            Vector (100,-100,-80),
+            Vector (-100,100,-80),
+            Vector (-100,-100,-80)
 
         ));
 
         delay(3000);
+
         MoveToState(State(
         Vector (100,100,-60),
-                          Vector (100,-100,-80),
-                          Vector (-100,100,-80),
-                          Vector (-100,-100,-80)
+        Vector (100,-100,-60),
+        Vector (-100,100,-60),
+        Vector (-100,-100,-60)
 
         ));
+
 
 }
 
