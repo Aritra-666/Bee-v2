@@ -345,18 +345,24 @@ JointAngles IK(const Vector& R , uint8_t leg){
 }
 
 int MoveToState(const State& S) {
+    JointAngles L[4];
     for (int i = 0; i < 4; i++) {
-        JointAngles L = IK(S[i], i);
+         L[i] = IK(S[i], i);
 
-        Serial.printf("%d : %.2f %.2f %.2f\n",i ,L.H , L.F ,L.K);
+        Serial.printf("%d : %.2f %.2f %.2f\n",i ,L[i].H , L[i].F ,L[i].K);
 
-        servo_list[i * 3].moveTo(L.H);
-        delay(20);
-        servo_list[i * 3 + 1].moveTo(L.F);
-        delay(20);
-        servo_list[i * 3 + 2].moveTo(L.K);
-        delay(20);
+    }
 
+    for(int i = 0 ; i<2 ; i++){
+        servo_list[i * 3].moveTo(L[i].H);
+        servo_list[(3-i) * 3].moveTo(L[3-i].H);
+        delay(20);
+        servo_list[i * 3 + 1].moveTo(L[i].F);
+        servo_list[(3-i)  * 3 + 1].moveTo(L[3-i].F);
+        delay(20);
+        servo_list[i * 3 + 2].moveTo(L[i].K);
+        servo_list[(3-i)  * 3 + 2].moveTo(L[3-i].K);
+        delay(20);
     }
 
     return 0;
